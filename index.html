@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartSch - Multi-tenant School Management App Simulator</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+  <!-- Workspace Container for Desktop Split Screen -->
+  <div class="workspace-container">
+    
+    <!-- Left Hand Side: Control and Interactive Testing Panel -->
+    <div class="control-panel">
+      <div class="panel-header">
+        <h1>🎓 SmartSch <span class="logo-tag">Demo Sandbox</span></h1>
+        <p>Multi-Tenant School Management & Expo Mobile Simulator</p>
+      </div>
+      
+      <div class="panel-content">
+        
+        <div class="quick-instructions">
+          <h5>Interactive Test sandbox</h5>
+          <p>This sandbox lets you preview a high-fidelity simulator of the <strong>Expo Mobile App</strong>. You can simulate multi-tenant actions, view the visitor landing screens, register new schools, switch user roles, and generate PDF administrative receipts.</p>
+        </div>
+        
+        <!-- Database State Control Card -->
+        <div class="control-card">
+          <h2>🗄️ Simulator Database Controls</h2>
+          <p style="font-size:12px; color:var(--gray-500); margin-bottom:12px;">
+            Load default sample datasets to instantly populate classes, students, parent logins, and pending payments.
+          </p>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div>Database Status: <span id="demo-status" class="data-badge empty">Empty</span></div>
+          </div>
+          <div class="btn-group-grid">
+            <button id="btn-load-demo" class="btn-control btn-control-pink">⚡ Load Demo Data</button>
+            <button id="btn-clear-db" class="btn-control">🗑️ Clear Database</button>
+          </div>
+        </div>
+        
+        <!-- Live Tenant Switcher Panel -->
+        <div class="control-card">
+          <h2>👥 Quick Role Switcher</h2>
+          <p style="font-size:12px; color:var(--gray-500); margin-bottom:12px;">
+            Toggle between roles to see how real-time states and data sync immediately across the principal, teachers, and parents.
+          </p>
+          
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button id="tool-role-visitor" class="btn-control active">
+              <span>🌐 Public Visitor Landing Page</span>
+            </button>
+            <button id="tool-role-returning" class="btn-control">
+              <span>🏠 Returning User Landing Page</span>
+            </button>
+            <button id="tool-role-admin" class="btn-control">
+              <span>👑 Principal / Admin (Mr. Henderson)</span>
+            </button>
+            <button id="tool-role-teacher" class="btn-control">
+              <span>🧑‍🏫 Class Teacher (Mr. Davis)</span>
+            </button>
+            <button id="tool-role-parent" class="btn-control">
+              <span>👪 Child Parent (Robert Smith)</span>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Registry Stats Info -->
+        <div class="control-card">
+          <h2>📊 Loaded Tenant Registry</h2>
+          <div class="btn-group-grid" style="margin-bottom:0; text-align:center;">
+            <div style="padding: 10px; background-color: var(--gray-50); border-radius: 8px;">
+              <strong id="stat-schools" style="font-size:18px; color:var(--dark-blue);">0</strong>
+              <div style="font-size:10px; color:var(--gray-500);">Schools</div>
+            </div>
+            <div style="padding: 10px; background-color: var(--gray-50); border-radius: 8px;">
+              <strong id="stat-users" style="font-size:18px; color:var(--dark-blue);">0</strong>
+              <div style="font-size:10px; color:var(--gray-500);">Users</div>
+            </div>
+            <div style="padding: 10px; background-color: var(--gray-50); border-radius: 8px;">
+              <strong id="stat-classes" style="font-size:18px; color:var(--dark-blue);">0</strong>
+              <div style="font-size:10px; color:var(--gray-500);">Classes</div>
+            </div>
+            <div style="padding: 10px; background-color: var(--gray-50); border-radius: 8px;">
+              <strong id="stat-students" style="font-size:18px; color:var(--dark-blue);">0</strong>
+              <div style="font-size:10px; color:var(--gray-500);">Students</div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <!-- Right Hand Side: Mobile Phone Device Mockup Emulator -->
+    <div class="preview-panel">
+      
+      <div class="phone-mockup">
+        <!-- Physical Speaker / Camera Notch -->
+        <div class="phone-notch">
+          <div class="phone-speaker"></div>
+          <div class="phone-camera"></div>
+        </div>
+        
+        <!-- Smartphone Screen Content -->
+        <div class="phone-screen">
+          
+          <!-- In-App Notification Alert Overlay -->
+          <div id="sim-alert" class="sim-alert-popup">
+            <span id="sim-alert-text" class="sim-alert-text">Alert message goes here</span>
+            <span class="sim-alert-close" onclick="document.getElementById('sim-alert').classList.remove('show')">×</span>
+          </div>
+          
+          <!-- Simulated Smartphone Top Status Bar -->
+          <div class="sim-status-bar">
+            <span>9:41</span>
+            <div class="sim-status-bar-icons">
+              <span>📶</span>
+              <span>🔋 100%</span>
+            </div>
+          </div>
+          
+          <!-- APP ROUTED SCREENS CONTAINERS -->
+          
+          <!-- SCREEN 1: NEW VISITOR LANDING -->
+          <div id="screen-visitor-landing" class="app-screen-container" style="display:none;">
+            <!-- Rendered via app.js -->
+          </div>
+          
+          <!-- SCREEN 2: RETURNING LANDING -->
+          <div id="screen-returning-landing" class="app-screen-container" style="display:none;">
+            <!-- Rendered via app.js -->
+          </div>
+          
+          <!-- SCREEN 3: SIGNIN PAGE -->
+          <div id="screen-login" class="app-screen-container" style="display:none;">
+            <!-- Rendered via app.js -->
+          </div>
+          
+          <!-- SCREEN 4: SIGNUP PAGE -->
+          <div id="screen-signup" class="app-screen-container" style="display:none;">
+            <!-- Rendered via app.js -->
+          </div>
+          
+          <!-- SCREEN 5: ADMIN DASHBOARD (TABS CONTENT) -->
+          <div id="screen-admin-dashboard" class="app-screen-container" style="display:none;">
+            <!-- Rendered via app.js -->
+          </div>
+          
+          <!-- SCREEN 6: TEACHER PORTAL -->
+          <div id="screen-teacher-portal" class="app-screen-container" style="display:none;">
+            <!-- Rendered via app.js -->
+          </div>
+          
+          <!-- SCREEN 7: PARENT PORTAL -->
+          <div id="screen-parent-portal" class="app-screen-container" style="display:none;">
+            <!-- Rendered via app.js -->
+          </div>
+          
+        </div>
+        
+        <!-- Simulated Physical Home Swipe Indicator -->
+        <div class="phone-home-indicator"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+
+  <!-- Hidden HTML Print Layout Segment Used for Generating PDF Reports -->
+  <div id="pdf-report-template">
+    <!-- Generated dynamically in JS print flow -->
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
