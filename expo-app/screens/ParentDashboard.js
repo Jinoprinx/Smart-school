@@ -8,7 +8,8 @@ export default function ParentDashboard({
   payments, 
   onLogout,
   onLinkChild,
-  onSubmitPayment
+  onSubmitPayment,
+  currency = '₦'
 }) {
   const [activeTab, setActiveTab] = useState('kids');
   
@@ -101,18 +102,18 @@ export default function ParentDashboard({
 
                   <View style={styles.feesBox}>
                     <View style={styles.feesRow}>
-                      <Text style={styles.feesLabel}>Total Fees: ${student.feesTotal}</Text>
-                      <Text style={styles.feesLabel}>Paid: ${student.feesPaid}</Text>
+                      <Text style={styles.feesLabel}>Total Fees: {currency}{student.feesTotal}</Text>
+                      <Text style={styles.feesLabel}>Paid: {currency}{student.feesPaid}</Text>
                     </View>
                     <View style={styles.progressBar}>
                       <View style={[styles.progressFill, { width: `${pctPaid * 100}%` }]} />
                     </View>
-                    <Text style={styles.feesBalance}>Balance Outstanding: ${balance}</Text>
+                    <Text style={styles.feesBalance}>Balance Outstanding: {currency}{balance}</Text>
                   </View>
 
                   {balance > 0 ? (
                     <TouchableOpacity style={styles.payTrigger} onPress={() => handlePayPress(student.id)}>
-                      <Text style={styles.payTriggerText}>💳 Pay Term Fees (${balance} outstanding)</Text>
+                      <Text style={styles.payTriggerText}>💳 Pay Term Fees ({currency}{balance} outstanding)</Text>
                     </TouchableOpacity>
                   ) : (
                     <Text style={styles.feesClearedText}>✓ All term fees fully cleared.</Text>
@@ -123,7 +124,7 @@ export default function ParentDashboard({
                       <Text style={styles.receiptHeader}>Receipt Logs:</Text>
                       {childPayments.map(p => (
                         <View key={p.id} style={styles.receiptRow}>
-                          <Text style={styles.receiptText}>${p.amount} ({p.term})</Text>
+                          <Text style={styles.receiptText}>{currency}{p.amount} ({p.term})</Text>
                           <Text style={[styles.receiptStatus, p.status === 'approved' ? styles.greenText : styles.yellowText]}>
                             {p.status.toUpperCase()}
                           </Text>
@@ -179,7 +180,7 @@ export default function ParentDashboard({
             <Text style={styles.modalTitle}>Upload Payment Receipt Slip</Text>
             
             <View style={styles.formGroup}>
-              <Text style={styles.label}>Amount Paid ($)</Text>
+              <Text style={styles.label}>Amount Paid ({currency})</Text>
               <TextInput 
                 style={styles.input}
                 value={payAmount}

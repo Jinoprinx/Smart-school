@@ -28,6 +28,23 @@ let selectedClassId = '';
 let selectedStudentId = '';
 let selectedDate = new Date().toISOString().split('T')[0];
 let currentUploadedSlip = null;
+let activeSignupRole = 'admin';
+
+// Currency Helper
+function getCurrencySymbol() {
+  if (currentUser && currentUser.schoolId) {
+    const school = schools.find(s => s.id === currentUser.schoolId);
+    if (school && school.currency) {
+      return school.currency;
+    }
+  }
+  return '₦'; // Default to Naira
+}
+
+function switchSignupRole(role) {
+  activeSignupRole = role;
+  renderSignupScreen();
+}
 
 // Initialize Database on load
 window.addEventListener('DOMContentLoaded', () => {
@@ -106,7 +123,8 @@ function loadDemoData() {
   const demoSchool = {
     id: schoolId,
     name: 'Bright Academy',
-    subdomain: 'bright'
+    subdomain: 'bright',
+    currency: '₦'
   };
   schools = [demoSchool];
   
@@ -661,41 +679,72 @@ function renderLoginScreen() {
 
 function renderSignupScreen() {
   const container = document.getElementById('screen-signup');
+  let formFields = '';
+  
+  if (activeSignupRole === 'admin') {
+    formFields = `
+      <div class="form-group">
+        <label>School Name</label>
+        <input type="text" id="signup-school-name" class="input-mobile" required placeholder="Bright Academy">
+      </div>
+      <div class="form-group">
+        <label>School Subdomain (Tenant Code)</label>
+        <input type="text" id="signup-subdomain" class="input-mobile" required placeholder="bright">
+      </div>
+      <div class="form-group">
+        <label>Principal Name</label>
+        <input type="text" id="signup-admin-name" class="input-mobile" required placeholder="Mr. Henderson">
+      </div>
+      <div class="form-group">
+        <label>Principal Email</label>
+        <input type="email" id="signup-admin-email" class="input-mobile" required placeholder="principal@school.edu">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-admin-password" class="input-mobile" required placeholder="••••••••">
+      </div>
+    `;
+  } else {
+    formFields = `
+      <div class="form-group">
+        <label>School Subdomain (Tenant Code)</label>
+        <input type="text" id="signup-subdomain" class="input-mobile" required placeholder="bright">
+      </div>
+      <div class="form-group">
+        <label>Your Full Name</label>
+        <input type="text" id="signup-user-name" class="input-mobile" required placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="signup-user-email" class="input-mobile" required placeholder="name@mail.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-user-password" class="input-mobile" required placeholder="••••••••">
+      </div>
+    `;
+  }
+  
   container.innerHTML = `
-    <div class="auth-screen" style="overflow-y:auto;">
+    <div class="auth-screen" style="overflow-y:auto; padding-bottom:30px;">
       <div class="app-header-action" style="margin-bottom: 20px;" onclick="navigateToHome()">← Back</div>
       <div class="auth-header" style="margin-bottom: 15px;">
-        <h2>Register School</h2>
-        <p>Create a tenant account for your school system</p>
+        <h2>Register Account</h2>
+        <p>Join a school tenant system as Admin, Teacher, or Parent</p>
+      </div>
+      
+      <div class="form-group">
+        <label>Register As</label>
+        <div class="role-selector-group" style="display:flex; gap:8px; margin-bottom:12px;">
+          <button type="button" class="btn-role-tab ${activeSignupRole === 'admin' ? 'active' : ''}" onclick="switchSignupRole('admin')" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--gray-200); background:${activeSignupRole==='admin'?'var(--pink-main)':'white'}; color:${activeSignupRole==='admin'?'white':'var(--dark-blue)'}; font-weight:bold; cursor:pointer; font-size:12px;">School</button>
+          <button type="button" class="btn-role-tab ${activeSignupRole === 'teacher' ? 'active' : ''}" onclick="switchSignupRole('teacher')" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--gray-200); background:${activeSignupRole==='teacher'?'var(--pink-main)':'white'}; color:${activeSignupRole==='teacher'?'white':'var(--dark-blue)'}; font-weight:bold; cursor:pointer; font-size:12px;">Teacher</button>
+          <button type="button" class="btn-role-tab ${activeSignupRole === 'parent' ? 'active' : ''}" onclick="switchSignupRole('parent')" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--gray-200); background:${activeSignupRole==='parent'?'var(--pink-main)':'white'}; color:${activeSignupRole==='parent'?'white':'var(--dark-blue)'}; font-weight:bold; cursor:pointer; font-size:12px;">Parent</button>
+        </div>
       </div>
       
       <form id="signup-form" onsubmit="handleSignup(event)">
-        <div class="form-group">
-          <label>School Name</label>
-          <input type="text" id="signup-school-name" class="input-mobile" required placeholder="Bright Academy">
-        </div>
-        
-        <div class="form-group">
-          <label>School Subdomain (Tenant Code)</label>
-          <input type="text" id="signup-subdomain" class="input-mobile" required placeholder="bright">
-        </div>
-        
-        <div class="form-group">
-          <label>Principal Name</label>
-          <input type="text" id="signup-admin-name" class="input-mobile" required placeholder="Mr. Henderson">
-        </div>
-        
-        <div class="form-group">
-          <label>Principal Email</label>
-          <input type="email" id="signup-admin-email" class="input-mobile" required placeholder="principal@school.edu">
-        </div>
-        
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="signup-admin-password" class="input-mobile" required placeholder="••••••••">
-        </div>
-        
-        <button type="submit" class="btn-mobile-primary" style="width:100%; margin-top: 10px;">Create Tenant & Onboard</button>
+        ${formFields}
+        <button type="submit" class="btn-mobile-primary" style="width:100%; margin-top: 10px;">Create Account</button>
       </form>
       
       <div class="auth-bottom">
@@ -726,57 +775,107 @@ function handleLogin(event) {
 
 function handleSignup(event) {
   event.preventDefault();
-  const schoolName = document.getElementById('signup-school-name').value.trim();
-  const subdomain = document.getElementById('signup-subdomain').value.trim().toLowerCase();
-  const adminName = document.getElementById('signup-admin-name').value.trim();
-  const adminEmail = document.getElementById('signup-admin-email').value.trim();
-  const adminPass = document.getElementById('signup-admin-password').value;
   
-  // Check if school code exists
-  if (schools.some(s => s.subdomain === subdomain)) {
-    showNotification('This subdomain code is already registered.');
-    return;
+  if (activeSignupRole === 'admin') {
+    const schoolName = document.getElementById('signup-school-name').value.trim();
+    const subdomain = document.getElementById('signup-subdomain').value.trim().toLowerCase();
+    const adminName = document.getElementById('signup-admin-name').value.trim();
+    const adminEmail = document.getElementById('signup-admin-email').value.trim();
+    const adminPass = document.getElementById('signup-admin-password').value;
+    
+    // Check if school code exists
+    if (schools.some(s => s.subdomain === subdomain)) {
+      showNotification('This subdomain code is already registered.');
+      return;
+    }
+    
+    // Create School
+    const schoolId = 'sch-' + Date.now();
+    const newSchool = {
+      id: schoolId,
+      name: schoolName,
+      subdomain: subdomain,
+      currency: '₦'
+    };
+    schools.push(newSchool);
+    
+    // Create Admin User
+    const adminUser = {
+      id: 'usr-' + Date.now(),
+      name: adminName,
+      email: adminEmail,
+      password: adminPass,
+      role: 'admin',
+      schoolId: schoolId
+    };
+    users.push(adminUser);
+    
+    // Register default classes for new school
+    classes.push({
+      id: 'cls-' + Date.now() + '-1',
+      name: 'Grade 1',
+      feesAmount: 500,
+      teacherId: null,
+      schoolId: schoolId
+    });
+    
+    localStorage.setItem(HAS_ACCOUNT, 'true');
+    saveDatabase();
+    
+    // Auto login
+    currentUser = adminUser;
+    localStorage.setItem(SESSION_USER, JSON.stringify(currentUser));
+    
+    showNotification('School tenant successfully created!');
+    checkSession();
+    updateUI();
+  } else {
+    const subdomain = document.getElementById('signup-subdomain').value.trim().toLowerCase();
+    const userName = document.getElementById('signup-user-name').value.trim();
+    const userEmail = document.getElementById('signup-user-email').value.trim();
+    const userPass = document.getElementById('signup-user-password').value;
+    
+    // Find school by subdomain
+    const school = schools.find(s => s.subdomain === subdomain);
+    if (!school) {
+      showNotification(`School with subdomain code "${subdomain}" not found.`);
+      return;
+    }
+    
+    // Check if email already registered
+    if (users.some(u => u.email.toLowerCase() === userEmail.toLowerCase())) {
+      showNotification('This email address is already registered.');
+      return;
+    }
+    
+    // Create User
+    const newUser = {
+      id: 'usr-' + Date.now(),
+      name: userName,
+      email: userEmail,
+      password: userPass,
+      role: activeSignupRole,
+      schoolId: school.id
+    };
+    
+    if (activeSignupRole === 'parent') {
+      newUser.childrenIds = [];
+    } else if (activeSignupRole === 'teacher') {
+      newUser.assignedClassId = null;
+    }
+    
+    users.push(newUser);
+    localStorage.setItem(HAS_ACCOUNT, 'true');
+    saveDatabase();
+    
+    // Auto login
+    currentUser = newUser;
+    localStorage.setItem(SESSION_USER, JSON.stringify(currentUser));
+    
+    showNotification(`${activeSignupRole.toUpperCase()} account successfully created!`);
+    checkSession();
+    updateUI();
   }
-  
-  // Create School
-  const schoolId = 'sch-' + Date.now();
-  const newSchool = {
-    id: schoolId,
-    name: schoolName,
-    subdomain: subdomain
-  };
-  schools.push(newSchool);
-  
-  // Create Admin User
-  const adminUser = {
-    id: 'usr-' + Date.now(),
-    name: adminName,
-    email: adminEmail,
-    password: adminPass,
-    role: 'admin',
-    schoolId: schoolId
-  };
-  users.push(adminUser);
-  
-  // Register default classes for new school
-  classes.push({
-    id: 'cls-' + Date.now() + '-1',
-    name: 'Grade 1',
-    feesAmount: 500,
-    teacherId: null,
-    schoolId: schoolId
-  });
-  
-  localStorage.setItem(HAS_ACCOUNT, 'true');
-  saveDatabase();
-  
-  // Auto login
-  currentUser = adminUser;
-  localStorage.setItem(SESSION_USER, JSON.stringify(currentUser));
-  
-  showNotification('School tenant successfully created!');
-  checkSession();
-  updateUI();
 }
 
 function logout() {
@@ -995,7 +1094,7 @@ function renderAdminFeesTab() {
         <div class="class-status-card" style="margin-bottom: 8px;">
           <div>
             <h5 style="font-size: 13px; color: var(--dark-blue);">${student ? student.name : 'Unknown Student'} (${studentClass ? studentClass.name : 'N/A'})</h5>
-            <p style="font-size: 11px; color: var(--gray-500);">Amount Paid: <strong>$${pay.amount}</strong> for ${pay.term}</p>
+            <p style="font-size: 11px; color: var(--gray-500);">Amount Paid: <strong>${getCurrencySymbol()}${pay.amount}</strong> for ${pay.term}</p>
             <p style="font-size: 9px; color: var(--gray-500); cursor:pointer; text-decoration:underline; color:var(--sky-main);" onclick="viewMockSlip('${pay.slipUrl}')">📄 View uploaded slip image</p>
           </div>
           <div style="display:flex; gap: 4px;">
@@ -1026,9 +1125,9 @@ function renderAdminFeesTab() {
         </div>
         <div style="text-align: right;">
           <span style="font-size: 11px; font-weight:700; color:${balance === 0 ? 'var(--success)' : 'var(--danger)'}">
-            $${balance} Bal
+            ${getCurrencySymbol()}${balance} Bal
           </span>
-          <p style="font-size: 9px; color: var(--gray-500)">Paid: $${st.feesPaid} / $${st.feesTotal}</p>
+          <p style="font-size: 9px; color: var(--gray-500)">Paid: ${getCurrencySymbol()}${st.feesPaid} / ${getCurrencySymbol()}${st.feesTotal}</p>
         </div>
       </div>
     `;
@@ -1092,7 +1191,7 @@ function approvePayment(payId) {
       student.feesPaid = Math.min(student.feesTotal, student.feesPaid + pay.amount);
       
       saveDatabase();
-      showNotification(`Approved $${pay.amount} for ${student.name}`);
+      showNotification(`Approved ${getCurrencySymbol()}${pay.amount} for ${student.name}`);
       updateUI();
     }
   }
@@ -1121,7 +1220,7 @@ function renderAdminManageTab() {
       <div class="compact-item">
         <div>
           <strong>${c.name}</strong> 
-          <span class="compact-item-meta"> - Fee: $${c.feesAmount} per term</span>
+          <span class="compact-item-meta"> - Fee: ${getCurrencySymbol()}${c.feesAmount} per term</span>
         </div>
         <div style="display:flex; align-items:center; gap: 4px;">
           <span style="font-size: 10px; color:var(--gray-500);">${teacher ? teacher.name : 'Unassigned'}</span>
@@ -1210,8 +1309,35 @@ function renderAdminManageTab() {
           `).join('')}
         </div>
       </div>
+
+      <!-- School Settings Card -->
+      <div class="admin-section-card">
+        <div class="admin-section-card-title">
+          <h4>School Settings</h4>
+        </div>
+        <div class="form-group" style="padding: 10px 0 0 0; margin-bottom: 0;">
+          <label>School Currency Symbol</label>
+          <div style="display:flex; gap:10px; margin-top:6px;">
+            <input type="text" id="setting-currency" class="input-mobile" style="flex:1;" value="${getCurrencySymbol()}" placeholder="₦">
+            <button class="btn-small-action pink" onclick="updateSchoolCurrency(event)">Save</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   `;
+}
+
+function updateSchoolCurrency(event) {
+  event.preventDefault();
+  const symbol = document.getElementById('setting-currency').value.trim() || '₦';
+  const school = schools.find(s => s.id === currentUser.schoolId);
+  if (school) {
+    school.currency = symbol;
+    saveDatabase();
+    showNotification(`Currency updated to ${symbol}`);
+    updateUI();
+  }
 }
 
 // ----------------------------------------------------
@@ -1233,7 +1359,7 @@ function showAddClassModal() {
           <input type="text" id="modal-class-name" class="input-mobile" required placeholder="Primary 3">
         </div>
         <div class="form-group">
-          <label>Fixed School Fees ($)</label>
+          <label>Fixed School Fees (${getCurrencySymbol()})</label>
           <input type="number" id="modal-class-fees" class="input-mobile" required placeholder="800" value="800">
         </div>
         <button type="submit" class="btn-mobile-primary" style="width:100%">Create Class</button>
@@ -1279,7 +1405,7 @@ function showRenameClassModal(classId, currentName, currentFees) {
           <input type="text" id="modal-class-name" class="input-mobile" required value="${currentName}">
         </div>
         <div class="form-group">
-          <label>Fixed Termly School Fees ($)</label>
+          <label>Fixed Termly School Fees (${getCurrencySymbol()})</label>
           <input type="number" id="modal-class-fees" class="input-mobile" required value="${currentFees}">
         </div>
         <button type="submit" class="btn-mobile-primary" style="width:100%">Save Changes</button>
@@ -1469,7 +1595,7 @@ function removeTeacher(teacherId) {
 
 function showAddStudentModal() {
   const schoolClasses = classes.filter(c => c.schoolId === currentUser.schoolId);
-  const options = schoolClasses.map(c => `<option value="${c.id}">${c.name} (Fees: $${c.feesAmount})</option>`).join('');
+  const options = schoolClasses.map(c => `<option value="${c.id}">${c.name} (Fees: ${getCurrencySymbol()}${c.feesAmount})</option>`).join('');
   
   const modal = document.createElement('div');
   modal.className = 'sim-modal-overlay';
@@ -1737,9 +1863,9 @@ function downloadReport(type, period) {
           <td>${idx + 1}</td>
           <td>${st.name}</td>
           <td>${cls ? cls.name : 'Unassigned'}</td>
-          <td>$${st.feesTotal}</td>
-          <td>$${st.feesPaid}</td>
-          <td style="font-weight:bold; color:${balance === 0 ? 'green' : 'red'}">$${balance}</td>
+          <td>${getCurrencySymbol()}${st.feesTotal}</td>
+          <td>${getCurrencySymbol()}${st.feesPaid}</td>
+          <td style="font-weight:bold; color:${balance === 0 ? 'green' : 'red'}">${getCurrencySymbol()}${balance}</td>
         </tr>
       `;
     });
@@ -1747,15 +1873,15 @@ function downloadReport(type, period) {
     totalsHtml = `
       <div class="pdf-summary-card">
         <h4>Total Expected Fees</h4>
-        <p>$${totalFeesCollected + totalOutstanding}</p>
+        <p>${getCurrencySymbol()}${totalFeesCollected + totalOutstanding}</p>
       </div>
       <div class="pdf-summary-card">
         <h4>Total Collected</h4>
-        <p>$${totalFeesCollected}</p>
+        <p>${getCurrencySymbol()}${totalFeesCollected}</p>
       </div>
       <div class="pdf-summary-card">
         <h4>Outstanding Debt</h4>
-        <p>$${totalOutstanding}</p>
+        <p>${getCurrencySymbol()}${totalOutstanding}</p>
       </div>
     `;
     
@@ -1794,7 +1920,7 @@ function downloadReport(type, period) {
               <tr>
                 <td>${p.date}</td>
                 <td>${student ? student.name : 'Unknown'}</td>
-                <td>$${p.amount}</td>
+                <td>${getCurrencySymbol()}${p.amount}</td>
                 <td>${p.term}</td>
                 <td style="text-transform:uppercase; font-weight:700;">${p.status}</td>
               </tr>
@@ -2120,8 +2246,8 @@ function renderParentKidsTab() {
           
           <div class="kid-fees-section">
             <div class="fees-metrics">
-              <div>Total Fees: <strong>$${student.feesTotal}</strong></div>
-              <div>Balance: <strong>$${balance}</strong></div>
+              <div>Total Fees: <strong>${getCurrencySymbol()}${student.feesTotal}</strong></div>
+              <div>Balance: <strong>${getCurrencySymbol()}${balance}</strong></div>
             </div>
             <div class="progress-bar-container">
               <div class="progress-bar-fill" style="width: ${progressPercent}%"></div>
@@ -2131,7 +2257,7 @@ function renderParentKidsTab() {
           <!-- Pay Fees trigger -->
           ${balance > 0 ? `
             <div class="slip-uploader" onclick="showFeePaymentModal('${student.id}', ${balance})">
-              <p>💳 Pay Term Fees ($${balance} outstanding)</p>
+              <p>💳 Pay Term Fees (${getCurrencySymbol()}${balance} outstanding)</p>
               <span>Click here to upload payment receipt slip</span>
             </div>
           ` : '<p style="font-size:11px; font-weight:700; color:var(--success); text-align:center;">✓ Term fees fully cleared.</p>'}
@@ -2143,7 +2269,7 @@ function renderParentKidsTab() {
               <div style="display:flex; flex-direction:column; gap:4px; margin-top:4px;">
                 ${childPayments.map(p => `
                   <div style="display:flex; justify-content:space-between; font-size:10px; background-color:var(--gray-100); padding:4px 8px; border-radius:6px;">
-                    <span>$${p.amount} (${p.term})</span>
+                    <span>${getCurrencySymbol()}${p.amount} (${p.term})</span>
                     <span style="font-weight:bold; color:${p.status === 'approved' ? 'green' : 'var(--warning)'}">${p.status.toUpperCase()}</span>
                   </div>
                 `).join('')}
@@ -2178,7 +2304,7 @@ function showFeePaymentModal(studentId, maxAmount) {
       </div>
       <form onsubmit="submitPaymentSlip(event, '${studentId}')">
         <div class="form-group">
-          <label>Amount Paid ($)</label>
+          <label>Amount Paid (${getCurrencySymbol()})</label>
           <input type="number" id="pay-amount" class="input-mobile" required min="1" max="${maxAmount}" value="${maxAmount}">
         </div>
         <div class="form-group">
